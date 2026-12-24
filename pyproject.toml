@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quotaaccept"
+version = "0.1.0"
+description = "Exact and optimal sequential verification for multi-candidate speculative decoding"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "torch>=2.7,<2.8",
+    "transformers==4.51.3",
+    "triton==3.3.1; sys_platform == 'linux'",
+    "numpy",
+]
+
+[tool.setuptools]
+packages = ["quotaaccept", "quotaaccept.baselines"]
+
+[tool.setuptools.package-data]
+quotaaccept = ["*.c", "baselines/*.cu"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
