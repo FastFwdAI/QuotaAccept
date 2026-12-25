@@ -1,28 +1,20 @@
 <div align="center">
 
-<img src="assets/logo.png" width="120" alt="QuotaAccept logo">
-
-<h1>QuotaAccept</h1>
-
-<p><b>Exact and Optimal Sequential Verification<br>for Multi-Candidate Speculative Decoding</b></p>
+<img src="assets/hero.webp" width="100%" alt="QuotaAccept: Exact and Optimal Sequential Verification for Multi-Candidate Speculative Decoding">
 
 <p>Zhi-Kai Chen, Mo-Han Ding, Wen-Hao Guo, De-Chuan Zhan, Han-Jia Ye</p>
 
-<p><sub>Official PyTorch implementation</sub></p>
+<p><a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-8ff0d2?style=for-the-badge&labelColor=063129" alt="License: MIT"></a> <a href="#installation"><img src="https://img.shields.io/badge/Python-3.10%2B-1fa98a?style=for-the-badge&labelColor=063129&logo=python&logoColor=white" alt="Python: 3.10+"></a> <a href="#installation"><img src="https://img.shields.io/badge/PyTorch-2.7-ffb04a?style=for-the-badge&labelColor=063129&logo=pytorch&logoColor=white" alt="PyTorch: 2.7"></a> <a href="#method"><img src="https://img.shields.io/badge/Output-lossless-e9fff7?style=for-the-badge&labelColor=063129" alt="Output: lossless"></a></p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-00897b.svg)](LICENSE)&nbsp;
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#installation)&nbsp;
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.7-ee4c2c.svg)](#installation)&nbsp;
-[![Lossless](https://img.shields.io/badge/output-lossless-e58422.svg)](#method)
+<b><a href="#method">Method</a> · <a href="#results">Results</a> · <a href="#installation">Installation</a> · <a href="#quick-start">Quick start</a> · <a href="#benchmark">Benchmark</a> · <a href="#citation">Citation</a></b>
 
-[Method](#method) · [Results](#results) · [Installation](#installation) · [Quick start](#quick-start) · [Benchmark](#benchmark) · [Citation](#citation)
+<sub>Official PyTorch implementation</sub>
 
 </div>
 
-<p align="center">
-  <img src="assets/method.png" width="100%" alt="Overview of QuotaAccept">
-</p>
-<p align="center"><em>(a) Position-specific thresholds determine how much of each token's target probability goes to each check and how much remains for fallback. (b) With two candidates, the gain in acceptance at the second check outweighs the loss at the first. (c) The target model verifies the tree in one pass; at each visited node, QuotaAccept tests the children in draw order and follows the first child it accepts.</em></p>
+<br>
+
+<img src="assets/stats.png" width="100%" alt="1.76 times the speed of autoregressive decoding on OPT; 87.97% first-node acceptance against a joint optimum of 89.08%; best speed and accept length on 3 model pairs; no change to the output distribution.">
 
 In multi-candidate speculative decoding, the draft model proposes several candidates for the next token, and accepting any one of them lets decoding continue along its branch. **QuotaAccept** treats the target probability of each token as a quota shared by all checks and reserves as much of it as the later checks can use.
 
@@ -31,7 +23,18 @@ In multi-candidate speculative decoding, the draft model proposes several candid
 - ⚡ **Fast.** One-dimensional root finding, most of which a single pass over the vocabulary avoids.
 - 🔌 **Drop-in.** It replaces the verifier at each node of a draft tree. No training, no change to the models.
 
-## Method
+## 🐿️ How it works
+
+<img src="assets/demo.webp" width="100%" alt="Animation: the target probability of each token is split into quotas for three checks and a fallback; candidates are tested in order; the output matches the target distribution, and QuotaAccept accepts a candidate more often than SpecInfer.">
+
+<a id="method"></a>
+
+## 🧠 Method
+
+<p align="center">
+  <img src="assets/method.png" width="100%" alt="Overview of QuotaAccept">
+</p>
+<p align="center"><em>(a) Position-specific thresholds determine how much of each token's target probability goes to each check and how much remains for fallback. (b) With two candidates, the gain in acceptance at the second check outweighs the loss at the first. (c) The target model verifies the tree in one pass; at each visited node, QuotaAccept tests the children in draw order and follows the first child it accepts.</em></p>
 
 At a node with target law $p$, draft law $q$ and candidates $X_1,\dots,X_b\sim q$, let $r(y)=p(y)/q(y)$. Check $j$ accepts $X_j=y$ with probability
 
@@ -55,7 +58,11 @@ The only unknown is the fallback probability $x$, the root of an increasing func
 | [`engine.py`](quotaaccept/engine.py) | draft trees, static KV caches and CUDA graphs |
 | [`baselines/`](quotaaccept/baselines) | SpecInfer, K-SEQ and IS-LP |
 
-## Results
+<a id="results"></a>
+
+## 📈 Results
+
+<img src="assets/results.png" width="100%" alt="Speedup over autoregressive decoding and first-node acceptance for SpecInfer, K-SEQ, IS-LP and QuotaAccept on three model pairs">
 
 SpecBench, draft tree $(4,2,1,1)$, 64 tokens per prompt, one RTX PRO 6000. Throughput includes prefill; accept length is the mean number of draft tokens accepted per round.
 
@@ -86,7 +93,9 @@ Probability (%) of accepting one of $b=4$ candidates at the first node, $T=1.0$.
 | Llama 3 (1B → 8B) | 71.80 | 73.13 | 74.50 | **75.02** | 75.31 |
 | OPT (125M → 13B) | 81.48 | 84.18 | 70.50 | **87.97** | 89.08 |
 
-## Installation
+<a id="installation"></a>
+
+## ⚙️ Installation
 
 ```bash
 git clone https://github.com/FastFwdAI/QuotaAccept.git && cd QuotaAccept
@@ -96,7 +105,9 @@ pip install -e .
 
 Python 3.10+, PyTorch 2.7.1 (CUDA 12.8), Triton 3.3.1, Transformers 4.51.3 and a C compiler.
 
-## Quick start
+<a id="quick-start"></a>
+
+## 🚀 Quick start
 
 One node, on the CPU:
 
@@ -126,7 +137,9 @@ rng = np.random.default_rng(0)
 j, token = verifier(p, q, candidates, rng)      # j = -1: fallback token
 ```
 
-## Benchmark
+<a id="benchmark"></a>
+
+## 🏁 Benchmark
 
 Download `question.jsonl` from [Spec-Bench](https://github.com/hemingkx/Spec-Bench) and run
 
@@ -143,13 +156,17 @@ python scripts/benchmark.py --questions question.jsonl --temperature 1.0 --out r
 
 `--methods` selects among `ar`, `specinfer`, `kseq`, `is-lp` and `quotaaccept`; `--branching` sets the draft tree.
 
-## Tests
+<a id="tests"></a>
+
+## ✅ Tests
 
 ```bash
 pip install pytest && pytest
 ```
 
-## Citation
+<a id="citation"></a>
+
+## 📝 Citation
 
 ```bibtex
 @article{chen2026quotaaccept,
@@ -159,6 +176,8 @@ pip install pytest && pytest
 }
 ```
 
-## License
+<a id="license"></a>
+
+## 📄 License
 
 [MIT](LICENSE)
